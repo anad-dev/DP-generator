@@ -352,51 +352,207 @@ function tMinimalSplit(ctx: CanvasRenderingContext2D, W: number, H: number, o: R
 function tGlowFrame(ctx: CanvasRenderingContext2D, W: number, H: number, o: RenderOpts) {
   const { photo, logoImg, tf, name, role, awardType, periodLabel, tagline, orgName, primary, secondary, bg, txt } = o;
   const light = txt !== "#ffffff";
-  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-  bgGrad.addColorStop(0, shade(bg, 18)); bgGrad.addColorStop(1, bg);
-  ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
 
-  const cX = W / 2, cardW = W * 0.75, cardH = H * 0.68;
-  const cardY = H * 0.16;
-  const rad = Math.min(W, H) * 0.03;
+  // 1. Cyberpunk Dark Base with Neon Ambient Glows
+  ctx.fillStyle = "#090a0f"; // Tech dark base
+  ctx.fillRect(0, 0, W, H);
 
-  ctx.save(); ctx.shadowColor = primary; ctx.shadowBlur = 24;
-  rrect(ctx, cX - cardW / 2, cardY, cardW, cardH, rad); ctx.fillStyle = "#0c0d14"; ctx.fill();
-  ctx.strokeStyle = primary; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+  ctx.save();
+  // Left ambient particle glow
+  const g1 = ctx.createRadialGradient(W * 0.2, H * 0.2, 10, W * 0.2, H * 0.2, W * 0.6);
+  g1.addColorStop(0, primary + "1a"); // 10% opacity primary glow
+  g1.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g1;
+  ctx.fillRect(0, 0, W, H);
 
+  // Right ambient particle glow
+  const g2 = ctx.createRadialGradient(W * 0.8, H * 0.8, 10, W * 0.8, H * 0.8, W * 0.6);
+  g2.addColorStop(0, (secondary || primary) + "1a");
+  g2.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g2;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle futuristic grid lines
+  ctx.strokeStyle = primary + "08"; // 3% opacity grid lines
+  ctx.lineWidth = 1;
+  for (let i = -H; i < W; i += 60) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i + H, H);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 2. Card Proportions (perfectly centered, maximizing area)
+  const cardW = W * 0.82;
+  const cardH = H * 0.80;
+  const cX = W / 2;
+  const cardY = (H - cardH) / 2;
+  const rad = 24;
+
+  // Dark glassmorphism card with neon background glow shadow
+  ctx.save();
+  ctx.shadowColor = primary;
+  ctx.shadowBlur = 35;
+  ctx.shadowOffsetY = 0;
+  rrect(ctx, cX - cardW / 2, cardY, cardW, cardH, rad);
+  ctx.fillStyle = "rgba(10, 11, 16, 0.94)"; // Deep glass black
+  ctx.fill();
+  ctx.restore();
+
+  // Glowing neon border
+  ctx.save();
+  rrect(ctx, cX - cardW / 2, cardY, cardW, cardH, rad);
+  const borderGrad = ctx.createLinearGradient(cX - cardW/2, cardY, cX + cardW/2, cardY + cardH);
+  borderGrad.addColorStop(0, primary + "cc");
+  borderGrad.addColorStop(0.5, (secondary || primary) + "33");
+  borderGrad.addColorStop(1, (secondary || primary) + "cc");
+  ctx.strokeStyle = borderGrad;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+
+  // 3. Logo / Org Name Calculation
+  let logoH = 0;
+  const lw = Math.round(W * 0.12);
   if (logoImg) {
-    ctx.save(); const lw = Math.round(W * 0.12), lh = logoImg.naturalHeight * (lw / logoImg.naturalWidth);
-    ctx.drawImage(logoImg, cX - lw / 2, cardY + cardH * 0.06, lw, lh); ctx.restore();
+    logoH = logoImg.naturalHeight * (lw / logoImg.naturalWidth);
   } else if (orgName) {
-    ctx.save(); ctx.textAlign = "center"; ctx.font = `800 ${Math.round(W * 0.024)}px Inter,system-ui`;
-    ctx.fillStyle = "rgba(255,255,255,0.4)"; ctx.fillText(orgName.toUpperCase(), cX, cardY + cardH * 0.1); ctx.restore();
+    logoH = Math.round(W * 0.02);
   }
 
-  const pW = W * 0.18, pH = H * 0.24;
-  const pCy = cardY + cardH * 0.35;
-  ctx.save(); ctx.shadowColor = primary + "88"; ctx.shadowBlur = 16;
-  rrect(ctx, cX - pW / 2 - 4, pCy - pH / 2 - 4, pW + 8, pH + 8, 16);
-  ctx.strokeStyle = primary; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
-  drawPhoto(ctx, photo, cX, pCy, pW / 2, pH / 2, tf, "rrect");
+  // 4. Dimensions & Spacings
+  const pR = Math.round(Math.min(W, H) * 0.10); // Rounded square profile picture
+  const periodH = periodLabel ? Math.round(W * 0.032) : 0;
 
-  ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillStyle = "#ffffff";
-  const nameY = pCy + pH / 2 + 30;
-  const nFsz = autoFit(ctx, name || "Your Name", cardW * 0.8, Math.round(W * 0.045), 20);
-  ctx.font = `700 ${nFsz}px Inter,system-ui`; ctx.fillText(name || "Your Name", cX, nameY);
-  ctx.font = `500 ${Math.round(W * 0.022)}px Inter,system-ui`; ctx.fillStyle = primary;
-  ctx.fillText(role || "Department · Role", cX, nameY + nFsz + 8); ctx.restore();
+  const gap1 = Math.round(H * 0.04); // logo to photo
+  const gap2 = 24; // photo to name
+  const gap3 = 6;  // name to role
+  const gap4 = 24; // role to award
+  const gap5 = 16; // award to period
 
-  ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillStyle = secondary || "#ffffff";
-  const { lines: aLines, sz: aFsz } = wrapAwardText(ctx, awardType.toUpperCase(), cardW * 0.88, Math.round(W * 0.046));
-  ctx.font = `900 ${aFsz}px Inter,system-ui`; aLines.forEach((line, i) => ctx.fillText(line, cX, nameY + nFsz + 50 + i * (aFsz + 4))); ctx.restore();
+  // Pre-calculate typography heights on right
+  const rightMaxW = cardW * 0.85;
 
-  if (periodLabel) {
-    ctx.save(); ctx.textAlign = "center"; ctx.font = `600 italic ${Math.round(W * 0.022)}px Georgia,serif`;
-    ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.fillText(periodLabel, cX, cardY + cardH - 40); ctx.restore();
-  }
+  // Wrap Award Type
+  const { lines: aLines, sz: aFsz } = wrapAwardText(ctx, awardType, rightMaxW, Math.round(W * 0.042));
+  const totalHAward = aLines.length * (aFsz + 6);
+
+  // Wrap Name
+  const nFsz = autoFit(ctx, name || "Your Name", rightMaxW, Math.round(W * 0.045), 20);
+
+  // Wrap Tagline
+  let tLines: string[] = [];
+  let tFsz = 0;
+  let totalHTagline = 0;
   if (tagline) {
-    ctx.save(); ctx.textAlign = "center"; ctx.font = `400 ${Math.round(W * 0.021)}px Inter,system-ui`;
-    ctx.fillStyle = light ? "rgba(0,0,0,0.4)" : "rgba(255,255,255,0.4)"; ctx.fillText(tagline, cX, H * 0.92); ctx.restore();
+    const wrapped = wrapAwardText(ctx, tagline, rightMaxW, Math.round(W * 0.02));
+    tLines = wrapped.lines;
+    tFsz = wrapped.sz;
+    totalHTagline = tLines.length * (tFsz + 6);
+  }
+  const gap6 = tagline ? 32 : 0;
+
+  const totalContentH = logoH + gap1 + (pR * 2) + gap2 + nFsz + gap3 + Math.round(W * 0.018) + gap4 + totalHAward + (periodLabel ? gap5 + periodH : 0) + (tagline ? gap6 + totalHTagline : 0);
+  const startY = cardY + (cardH - totalContentH) / 2;
+
+  // Render Logo
+  const logoY = startY;
+  if (logoImg) {
+    ctx.save();
+    ctx.drawImage(logoImg, cX - lw / 2, logoY, lw, logoH);
+    ctx.restore();
+  } else if (orgName) {
+    ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ctx.font = `800 ${logoH}px Inter,system-ui`;
+    ctx.fillStyle = "rgba(255,255,255,0.4)";
+    ctx.fillText(orgName.toUpperCase(), cX, logoY);
+    ctx.restore();
+  }
+
+  // Render Profile Photo (framed neon rounded square)
+  const pCy = logoY + logoH + gap1 + pR;
+  ctx.save();
+  ctx.shadowColor = secondary || primary;
+  ctx.shadowBlur = 16;
+  rrect(ctx, cX - pR - 3, pCy - pR - 3, pR * 2 + 6, pR * 2 + 6, 12);
+  const photoBorder = ctx.createLinearGradient(cX, pCy - pR, cX, pCy + pR);
+  photoBorder.addColorStop(0, primary);
+  photoBorder.addColorStop(1, secondary || primary);
+  ctx.strokeStyle = photoBorder;
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.restore();
+
+  drawPhoto(ctx, photo, cX, pCy, pR, pR, tf, "rrect");
+
+  // Render Name
+  ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillStyle = "#ffffff";
+  const nameY = pCy + pR + gap2;
+  ctx.font = `700 ${nFsz}px Inter,system-ui`;
+  ctx.fillText(name || "Your Name", cX, nameY);
+  ctx.restore();
+
+  // Render Role
+  ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "top";
+  ctx.fillStyle = secondary || primary;
+  const roleY = nameY + nFsz + gap3;
+  ctx.font = `600 ${Math.round(W * 0.018)}px Inter,system-ui`;
+  ctx.fillText((role || "Department · Role").toUpperCase(), cX, roleY);
+  ctx.restore();
+
+  // Render Award Type (with subtle text neon glow)
+  const awardY = roleY + Math.round(W * 0.018) + gap4;
+  ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "top";
+  const textGrad = ctx.createLinearGradient(cX - cardW/3, 0, cX + cardW/3, 0);
+  textGrad.addColorStop(0, primary);
+  textGrad.addColorStop(1, secondary || primary);
+  ctx.fillStyle = textGrad;
+
+  ctx.shadowColor = primary;
+  ctx.shadowBlur = 10;
+  ctx.font = `800 ${aFsz}px Inter,system-ui`;
+  aLines.forEach((line, i) => {
+    ctx.fillText(line, cX, awardY + i * (aFsz + 6));
+  });
+  ctx.restore();
+
+  // Render Period Pill Badge
+  let periodBadgeBottomY = awardY + totalHAward;
+  if (periodLabel) {
+    const pY = awardY + totalHAward + gap5 + periodH / 2;
+    ctx.save();
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+    ctx.font = `600 ${Math.round(W * 0.016)}px Inter,system-ui`;
+    const pW = ctx.measureText(periodLabel).width + 24;
+    const pH = periodH;
+
+    ctx.beginPath();
+    rrect(ctx, cX - pW / 2, pY - pH / 2, pW, pH, pH / 2);
+    ctx.fillStyle = primary + "1a";
+    ctx.fill();
+
+    ctx.strokeStyle = primary + "55";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(periodLabel, cX, pY);
+    ctx.restore();
+    periodBadgeBottomY = pY + pH / 2;
+  }
+
+  // Render Tagline
+  if (tagline) {
+    const taglineY = periodBadgeBottomY + gap6;
+    ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ctx.font = `400 ${tFsz}px Inter,system-ui`;
+    ctx.fillStyle = "rgba(255,255,255,0.4)";
+    tLines.forEach((line, i) => {
+      ctx.fillText(line, cX, taglineY + i * (tFsz + 6));
+    });
+    ctx.restore();
   }
 }
 
