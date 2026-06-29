@@ -42,9 +42,9 @@ function tModernStack(ctx: CanvasRenderingContext2D, W: number, H: number, o: Re
   // 2. Logo at the top
   if (logoImg) {
     ctx.save();
-    const lw = Math.round(W * 0.28);
+    const lw = Math.round(W * 0.25);
     const lh = logoImg.naturalHeight * (lw / logoImg.naturalWidth);
-    ctx.drawImage(logoImg, cX - lw / 2, H * 0.05, lw, lh);
+    ctx.drawImage(logoImg, cX - lw / 2, H * 0.0, lw, lh);
     ctx.restore();
   } else if (orgName) {
     ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "top";
@@ -77,7 +77,7 @@ function tModernStack(ctx: CanvasRenderingContext2D, W: number, H: number, o: Re
 
   // 4. Profile Picture (overlapping top edge)
   const pR = W * 0.16;
-  const pCy = cardY; 
+  const pCy = cardY;
   ctx.save();
   // Outer glowing ring
   ctx.beginPath(); ctx.arc(cX, pCy, pR + 12, 0, Math.PI * 2);
@@ -132,9 +132,9 @@ function tModernStack(ctx: CanvasRenderingContext2D, W: number, H: number, o: Re
     ctx.textBaseline = "middle";
     const { lines: aLines, sz: aFsz } = wrapAwardText(ctx, awardType.toUpperCase(), cardW * 0.85, Math.round(W * 0.052));
     ctx.font = `900 ${aFsz}px Inter,system-ui`;
-    
+
     // Gradient text for award
-    const textGrad = ctx.createLinearGradient(cX - cardW/3, 0, cX + cardW/3, 0);
+    const textGrad = ctx.createLinearGradient(cX - cardW / 3, 0, cX + cardW / 3, 0);
     textGrad.addColorStop(0, primary);
     textGrad.addColorStop(1, secondary || shade(primary, -30));
     ctx.fillStyle = textGrad;
@@ -152,12 +152,12 @@ function tModernStack(ctx: CanvasRenderingContext2D, W: number, H: number, o: Re
       ctx.font = `800 ${Math.round(W * 0.02)}px Inter,system-ui`;
       const pW = ctx.measureText(periodLabel.toUpperCase()).width + 44;
       const pH = Math.round(W * 0.045);
-      
+
       ctx.beginPath();
       rrect(ctx, cX - pW / 2, pY - pH / 2, pW, pH, pH / 2);
       ctx.fillStyle = primary + "15";
       ctx.fill();
-      
+
       ctx.fillStyle = primary;
       ctx.fillText(periodLabel.toUpperCase(), cX, pY);
     }
@@ -172,7 +172,7 @@ function tModernStack(ctx: CanvasRenderingContext2D, W: number, H: number, o: Re
     const { lines: tLines, sz: tFsz } = wrapAwardText(ctx, tagline, cardW * 0.8, Math.round(W * 0.024));
     ctx.font = `italic 400 ${tFsz}px Georgia,serif`;
     ctx.fillStyle = "#64748b"; // Slate 500
-    
+
     // Draw from bottom up
     const lineHeight = tFsz + 8;
     tLines.reverse().forEach((line, i) => {
@@ -191,20 +191,20 @@ function tMinimalSplit(ctx: CanvasRenderingContext2D, W: number, H: number, o: R
     ctx.beginPath(); ctx.arc(x, y, 1.4, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
-  
+
   const cardW = W * 0.75, cardH = H * 0.68;
   const cX = W * 0.125, cY = H * 0.16;
   const rad = Math.min(W, H) * 0.03;
-  
+
   ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.06)"; ctx.shadowBlur = 32; ctx.shadowOffsetY = 12;
   rrect(ctx, cX, cY, cardW, cardH, rad); ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.restore();
   ctx.save(); rrect(ctx, cX, cY, cardW, cardH, rad); ctx.clip();
-  
+
   const splitW = cardW * 0.36;
   const grad = ctx.createLinearGradient(cX, cY, cX + splitW, cY + cardH);
   grad.addColorStop(0, primary); grad.addColorStop(1, secondary || shade(primary, -40));
   ctx.fillStyle = grad; ctx.fillRect(cX, cY, splitW, cardH); ctx.restore();
-  
+
   const leftCenter = cX + splitW / 2;
   if (logoImg) {
     ctx.save(); const lw = Math.round(W * 0.11), lh = logoImg.naturalHeight * (lw / logoImg.naturalWidth);
@@ -213,29 +213,29 @@ function tMinimalSplit(ctx: CanvasRenderingContext2D, W: number, H: number, o: R
     ctx.save(); ctx.textAlign = "center"; ctx.font = `800 ${Math.round(W * 0.022)}px Inter,system-ui`;
     ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.fillText(orgName.toUpperCase(), leftCenter, cY + cardH * 0.12); ctx.restore();
   }
-  
+
   const pR = Math.min(W, H) * 0.1;
   const pCy = cY + cardH * 0.35;
   ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.14)"; ctx.shadowBlur = 16;
   ctx.beginPath(); ctx.arc(leftCenter, pCy, pR + 5, 0, Math.PI * 2); ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.restore();
   drawPhoto(ctx, photo, leftCenter, pCy, pR, pR, tf, "circle");
-  
+
   if (periodLabel) {
     ctx.save(); ctx.textAlign = "center"; ctx.font = `600 italic ${Math.round(W * 0.022)}px Georgia,serif`;
     ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.fillText(periodLabel, leftCenter, pCy + pR + 30); ctx.restore();
   }
-  
+
   const rightStart = cX + splitW + W * 0.04;
   ctx.save(); ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillStyle = primary;
   const { lines: aLines, sz: aFsz } = wrapAwardText(ctx, awardType.toUpperCase(), cardW - splitW - W * 0.08, Math.round(W * 0.046));
   ctx.font = `900 ${aFsz}px Inter,system-ui`; aLines.forEach((line, i) => ctx.fillText(line, rightStart, cY + cardH * 0.12 + i * (aFsz + 6))); ctx.restore();
-  
+
   ctx.save(); ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillStyle = "#111827";
   const nFsz = autoFit(ctx, name || "Your Name", cardW - splitW - W * 0.08, Math.round(W * 0.045), 20);
   ctx.font = `700 ${nFsz}px Inter,system-ui`; ctx.fillText(name || "Your Name", rightStart, cY + cardH * 0.45);
   ctx.font = `400 ${Math.round(W * 0.022)}px Inter,system-ui`; ctx.fillStyle = "rgba(17,24,39,0.5)";
   ctx.fillText(role || "Department · Role", rightStart, cY + cardH * 0.45 + nFsz + 8); ctx.restore();
-  
+
   if (orgName) {
     ctx.save(); ctx.textAlign = "left"; ctx.font = `700 ${Math.round(W * 0.022)}px Inter,system-ui`;
     ctx.fillStyle = "rgba(17,24,39,0.3)"; ctx.fillText(orgName, rightStart, cY + cardH - 30); ctx.restore();
@@ -252,15 +252,15 @@ function tGlowFrame(ctx: CanvasRenderingContext2D, W: number, H: number, o: Rend
   const bgGrad = ctx.createLinearGradient(0, 0, W, H);
   bgGrad.addColorStop(0, shade(bg, 18)); bgGrad.addColorStop(1, bg);
   ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
-  
+
   const cX = W / 2, cardW = W * 0.75, cardH = H * 0.68;
   const cardY = H * 0.16;
   const rad = Math.min(W, H) * 0.03;
-  
+
   ctx.save(); ctx.shadowColor = primary; ctx.shadowBlur = 24;
   rrect(ctx, cX - cardW / 2, cardY, cardW, cardH, rad); ctx.fillStyle = "#0c0d14"; ctx.fill();
   ctx.strokeStyle = primary; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
-  
+
   if (logoImg) {
     ctx.save(); const lw = Math.round(W * 0.12), lh = logoImg.naturalHeight * (lw / logoImg.naturalWidth);
     ctx.drawImage(logoImg, cX - lw / 2, cardY + cardH * 0.06, lw, lh); ctx.restore();
@@ -268,25 +268,25 @@ function tGlowFrame(ctx: CanvasRenderingContext2D, W: number, H: number, o: Rend
     ctx.save(); ctx.textAlign = "center"; ctx.font = `800 ${Math.round(W * 0.024)}px Inter,system-ui`;
     ctx.fillStyle = "rgba(255,255,255,0.4)"; ctx.fillText(orgName.toUpperCase(), cX, cardY + cardH * 0.1); ctx.restore();
   }
-  
+
   const pW = W * 0.18, pH = H * 0.24;
   const pCy = cardY + cardH * 0.35;
   ctx.save(); ctx.shadowColor = primary + "88"; ctx.shadowBlur = 16;
   rrect(ctx, cX - pW / 2 - 4, pCy - pH / 2 - 4, pW + 8, pH + 8, 16);
   ctx.strokeStyle = primary; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
   drawPhoto(ctx, photo, cX, pCy, pW / 2, pH / 2, tf, "rrect");
-  
+
   ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillStyle = "#ffffff";
   const nameY = pCy + pH / 2 + 30;
   const nFsz = autoFit(ctx, name || "Your Name", cardW * 0.8, Math.round(W * 0.045), 20);
   ctx.font = `700 ${nFsz}px Inter,system-ui`; ctx.fillText(name || "Your Name", cX, nameY);
   ctx.font = `500 ${Math.round(W * 0.022)}px Inter,system-ui`; ctx.fillStyle = primary;
   ctx.fillText(role || "Department · Role", cX, nameY + nFsz + 8); ctx.restore();
-  
+
   ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillStyle = secondary || "#ffffff";
   const { lines: aLines, sz: aFsz } = wrapAwardText(ctx, awardType.toUpperCase(), cardW * 0.88, Math.round(W * 0.046));
   ctx.font = `900 ${aFsz}px Inter,system-ui`; aLines.forEach((line, i) => ctx.fillText(line, cX, nameY + nFsz + 50 + i * (aFsz + 4))); ctx.restore();
-  
+
   if (periodLabel) {
     ctx.save(); ctx.textAlign = "center"; ctx.font = `600 italic ${Math.round(W * 0.022)}px Georgia,serif`;
     ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.fillText(periodLabel, cX, cardY + cardH - 40); ctx.restore();
@@ -306,16 +306,16 @@ function tElegantClassic(ctx: CanvasRenderingContext2D, W: number, H: number, o:
     ctx.beginPath(); ctx.arc(x, y, 1, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
-  
+
   const cX = W / 2, cardW = W * 0.78, cardH = H * 0.68;
   const cardY = H * 0.16;
   const rad = Math.min(W, H) * 0.03;
   const leftMargin = cX - cardW / 2 + W * 0.06;
-  
+
   ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.05)"; ctx.shadowBlur = 28;
   rrect(ctx, cX - cardW / 2, cardY, cardW, cardH, rad); ctx.fillStyle = "#ffffff"; ctx.fill();
   ctx.strokeStyle = "rgba(0,0,0,0.08)"; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
-  
+
   if (logoImg) {
     ctx.save(); const lw = Math.round(W * 0.12), lh = logoImg.naturalHeight * (lw / logoImg.naturalWidth);
     ctx.drawImage(logoImg, leftMargin, cardY + cardH * 0.08, lw, lh); ctx.restore();
@@ -323,27 +323,27 @@ function tElegantClassic(ctx: CanvasRenderingContext2D, W: number, H: number, o:
     ctx.save(); ctx.textAlign = "left"; ctx.font = `800 ${Math.round(W * 0.024)}px Inter,system-ui`;
     ctx.fillStyle = "rgba(17,24,39,0.7)"; ctx.fillText(orgName.toUpperCase(), leftMargin, cardY + cardH * 0.1); ctx.restore();
   }
-  
+
   const pR = Math.min(W, H) * 0.12;
   const pCx = cX + cardW / 2 - W * 0.11;
   const pCy = cardY + cardH * 0.45;
-  
+
   ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.15)"; ctx.shadowBlur = 24;
   ctx.beginPath(); ctx.arc(pCx, pCy, pR + 6, 0, Math.PI * 2); ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.restore();
   drawPhoto(ctx, photo, pCx, pCy, pR, pR, tf, "circle");
   ctx.save(); ctx.strokeStyle = primary; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.arc(pCx, pCy, pR + 6, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-  
+
   ctx.save(); ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillStyle = primary;
   const { lines: aLines, sz: aFsz } = wrapAwardText(ctx, awardType.toUpperCase(), cardW * 0.5, Math.round(W * 0.046));
   ctx.font = `900 ${aFsz}px Inter,system-ui`; aLines.forEach((line, i) => ctx.fillText(line, leftMargin, cardY + cardH * 0.25 + i * (aFsz + 6))); ctx.restore();
-  
+
   ctx.save(); ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillStyle = "#111827";
   const nFsz = autoFit(ctx, name || "Your Name", cardW * 0.5, Math.round(W * 0.045), 20);
   ctx.font = `700 ${nFsz}px Inter,system-ui`; ctx.fillText(name || "Your Name", leftMargin, pCy);
   ctx.font = `400 ${Math.round(W * 0.022)}px Inter,system-ui`; ctx.fillStyle = "rgba(17,24,39,0.5)";
   ctx.fillText(role || "Department · Role", leftMargin, pCy + nFsz + 8); ctx.restore();
-  
+
   if (periodLabel) {
     ctx.save(); ctx.textAlign = "left"; ctx.font = `600 italic ${Math.round(W * 0.022)}px Georgia,serif`;
     ctx.fillStyle = secondary || primary; ctx.fillText(periodLabel, leftMargin, cardY + cardH - 50); ctx.restore();
@@ -541,21 +541,21 @@ export default function TopPerformerCardMaker() {
 
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     <p style={{ fontSize: 10, letterSpacing: "0.15em", fontWeight: 700, color: "rgba(255,255,255,0.2)", textTransform: "uppercase", marginBottom: 8 }}>Choose a Layout</p>
-                  {TEMPLATES.map(t => (
-                    <button key={t.id} className={`tmpl-card ${templateId === t.id ? "active" : "inactive"}`} onClick={() => setTemplateId(t.id)}>
-                      <span style={{ fontSize: 22, lineHeight: 1 }}>{t.emoji}</span>
-                      <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: 13, fontWeight: 600, color: templateId === t.id ? "#fff" : "rgba(255,255,255,0.6)" }}>{t.name}</div>
-                        <div style={{ fontSize: 11, color: "rgba(255,255,255,0.28)", marginTop: 2 }}>{t.desc}</div>
-                      </div>
-                      {templateId === t.id && (
-                        <span style={{ fontSize: 10, background: primary + "33", color: primary, borderRadius: 6, padding: "2px 8px", fontWeight: 700, border: `1px solid ${primary}44`, whiteSpace: "nowrap" }}>Active</span>
-                      )}
-                    </button>
-                  ))}
-                  <p style={{ fontSize: 11, color: "rgba(255,255,255,0.18)", marginTop: 8, lineHeight: 1.5 }}>
-                    Your edits are preserved when switching.
-                  </p>
+                    {TEMPLATES.map(t => (
+                      <button key={t.id} className={`tmpl-card ${templateId === t.id ? "active" : "inactive"}`} onClick={() => setTemplateId(t.id)}>
+                        <span style={{ fontSize: 22, lineHeight: 1 }}>{t.emoji}</span>
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontSize: 13, fontWeight: 600, color: templateId === t.id ? "#fff" : "rgba(255,255,255,0.6)" }}>{t.name}</div>
+                          <div style={{ fontSize: 11, color: "rgba(255,255,255,0.28)", marginTop: 2 }}>{t.desc}</div>
+                        </div>
+                        {templateId === t.id && (
+                          <span style={{ fontSize: 10, background: primary + "33", color: primary, borderRadius: 6, padding: "2px 8px", fontWeight: 700, border: `1px solid ${primary}44`, whiteSpace: "nowrap" }}>Active</span>
+                        )}
+                      </button>
+                    ))}
+                    <p style={{ fontSize: 11, color: "rgba(255,255,255,0.18)", marginTop: 8, lineHeight: 1.5 }}>
+                      Your edits are preserved when switching.
+                    </p>
                   </div>
                 </div>
               )}
