@@ -353,34 +353,17 @@ function tGlowFrame(ctx: CanvasRenderingContext2D, W: number, H: number, o: Rend
   const { photo, logoImg, tf, name, role, awardType, periodLabel, tagline, orgName, primary, secondary, bg, txt } = o;
   const light = txt !== "#ffffff";
 
-  // 1. Cyberpunk Dark Base with Neon Ambient Glows
-  ctx.fillStyle = "#090a0f"; // Tech dark base
+  // 1. Clean Dark Background
+  ctx.fillStyle = "#0c0d14"; // Deep professional dark base
   ctx.fillRect(0, 0, W, H);
 
+  // Subtle ambient radial glow in the background
   ctx.save();
-  // Left ambient particle glow
-  const g1 = ctx.createRadialGradient(W * 0.2, H * 0.2, 10, W * 0.2, H * 0.2, W * 0.6);
-  g1.addColorStop(0, primary + "1a"); // 10% opacity primary glow
-  g1.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = g1;
+  const bgGlow = ctx.createRadialGradient(W / 2, H / 2, 50, W / 2, H / 2, W * 0.7);
+  bgGlow.addColorStop(0, primary + "12"); // Very soft 7% ambient glow
+  bgGlow.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = bgGlow;
   ctx.fillRect(0, 0, W, H);
-
-  // Right ambient particle glow
-  const g2 = ctx.createRadialGradient(W * 0.8, H * 0.8, 10, W * 0.8, H * 0.8, W * 0.6);
-  g2.addColorStop(0, (secondary || primary) + "1a");
-  g2.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = g2;
-  ctx.fillRect(0, 0, W, H);
-
-  // Subtle futuristic grid lines
-  ctx.strokeStyle = primary + "08"; // 3% opacity grid lines
-  ctx.lineWidth = 1;
-  for (let i = -H; i < W; i += 60) {
-    ctx.beginPath();
-    ctx.moveTo(i, 0);
-    ctx.lineTo(i + H, H);
-    ctx.stroke();
-  }
   ctx.restore();
 
   // 2. Card Proportions (perfectly centered, maximizing area)
@@ -390,25 +373,18 @@ function tGlowFrame(ctx: CanvasRenderingContext2D, W: number, H: number, o: Rend
   const cardY = (H - cardH) / 2;
   const rad = 24;
 
-  // Dark glassmorphism card with neon background glow shadow
+  // Solid dark professional card with clean border and soft shadow
   ctx.save();
-  ctx.shadowColor = primary;
-  ctx.shadowBlur = 35;
-  ctx.shadowOffsetY = 0;
+  ctx.shadowColor = "rgba(0, 0, 0, 0.4)";
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 8;
   rrect(ctx, cX - cardW / 2, cardY, cardW, cardH, rad);
-  ctx.fillStyle = "rgba(10, 11, 16, 0.94)"; // Deep glass black
+  ctx.fillStyle = "#0f111a"; // Dark card background
   ctx.fill();
-  ctx.restore();
 
-  // Glowing neon border
-  ctx.save();
-  rrect(ctx, cX - cardW / 2, cardY, cardW, cardH, rad);
-  const borderGrad = ctx.createLinearGradient(cX - cardW/2, cardY, cX + cardW/2, cardY + cardH);
-  borderGrad.addColorStop(0, primary + "cc");
-  borderGrad.addColorStop(0.5, (secondary || primary) + "33");
-  borderGrad.addColorStop(1, (secondary || primary) + "cc");
-  ctx.strokeStyle = borderGrad;
-  ctx.lineWidth = 2;
+  // Clean, thin glowing border
+  ctx.strokeStyle = primary + "aa"; // Subtle colored border
+  ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.restore();
 
@@ -422,7 +398,7 @@ function tGlowFrame(ctx: CanvasRenderingContext2D, W: number, H: number, o: Rend
   }
 
   // 4. Dimensions & Spacings
-  const pR = Math.round(Math.min(W, H) * 0.10); // Rounded square profile picture
+  const pR = Math.round(Math.min(W, H) * 0.10); // Classic circle profile picture radius
   const periodH = periodLabel ? Math.round(W * 0.032) : 0;
 
   const gap1 = Math.round(H * 0.04); // logo to photo
@@ -431,7 +407,7 @@ function tGlowFrame(ctx: CanvasRenderingContext2D, W: number, H: number, o: Rend
   const gap4 = 24; // role to award
   const gap5 = 16; // award to period
 
-  // Pre-calculate typography heights on right
+  // Pre-calculate typography heights
   const rightMaxW = cardW * 0.85;
 
   // Wrap Award Type
@@ -470,21 +446,22 @@ function tGlowFrame(ctx: CanvasRenderingContext2D, W: number, H: number, o: Rend
     ctx.restore();
   }
 
-  // Render Profile Photo (framed neon rounded square)
+  // Render Profile Photo (Classic circle with elegant colored ring)
   const pCy = logoY + logoH + gap1 + pR;
   ctx.save();
-  ctx.shadowColor = secondary || primary;
-  ctx.shadowBlur = 16;
-  rrect(ctx, cX - pR - 3, pCy - pR - 3, pR * 2 + 6, pR * 2 + 6, 12);
-  const photoBorder = ctx.createLinearGradient(cX, pCy - pR, cX, pCy + pR);
-  photoBorder.addColorStop(0, primary);
-  photoBorder.addColorStop(1, secondary || primary);
-  ctx.strokeStyle = photoBorder;
+  ctx.beginPath(); ctx.arc(cX, pCy, pR + 4, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.shadowColor = "rgba(0, 0, 0, 0.15)";
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 4;
+  ctx.fill();
+
+  ctx.strokeStyle = primary;
   ctx.lineWidth = 2.5;
   ctx.stroke();
   ctx.restore();
 
-  drawPhoto(ctx, photo, cX, pCy, pR, pR, tf, "rrect");
+  drawPhoto(ctx, photo, cX, pCy, pR, pR, tf, "circle");
 
   // Render Name
   ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillStyle = "#ffffff";
@@ -495,22 +472,16 @@ function tGlowFrame(ctx: CanvasRenderingContext2D, W: number, H: number, o: Rend
 
   // Render Role
   ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "top";
-  ctx.fillStyle = secondary || primary;
+  ctx.fillStyle = "rgba(255, 255, 255, 0.5)"; // Neutral gray for secondary info
   const roleY = nameY + nFsz + gap3;
   ctx.font = `600 ${Math.round(W * 0.018)}px Inter,system-ui`;
   ctx.fillText((role || "Department · Role").toUpperCase(), cX, roleY);
   ctx.restore();
 
-  // Render Award Type (with subtle text neon glow)
+  // Render Award Type (Crisp, solid text color for professionalism)
   const awardY = roleY + Math.round(W * 0.018) + gap4;
   ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "top";
-  const textGrad = ctx.createLinearGradient(cX - cardW/3, 0, cX + cardW/3, 0);
-  textGrad.addColorStop(0, primary);
-  textGrad.addColorStop(1, secondary || primary);
-  ctx.fillStyle = textGrad;
-
-  ctx.shadowColor = primary;
-  ctx.shadowBlur = 10;
+  ctx.fillStyle = primary;
   ctx.font = `800 ${aFsz}px Inter,system-ui`;
   aLines.forEach((line, i) => {
     ctx.fillText(line, cX, awardY + i * (aFsz + 6));
@@ -530,10 +501,10 @@ function tGlowFrame(ctx: CanvasRenderingContext2D, W: number, H: number, o: Rend
 
     ctx.beginPath();
     rrect(ctx, cX - pW / 2, pY - pH / 2, pW, pH, pH / 2);
-    ctx.fillStyle = primary + "1a";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
     ctx.fill();
 
-    ctx.strokeStyle = primary + "55";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.15)";
     ctx.lineWidth = 1;
     ctx.stroke();
 
