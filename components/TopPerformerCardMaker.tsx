@@ -176,9 +176,9 @@ function tMinimalSplit(ctx: CanvasRenderingContext2D, W: number, H: number, o: R
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  // 2. Card Proportions (perfectly centered on all ratios)
-  const cardW = W * 0.82;
-  const cardH = H * 0.62;
+  // 2. Card Proportions (maximize space usage, perfectly centered on all ratios)
+  const cardW = W * 0.90;
+  const cardH = H * 0.88;
   const cX = (W - cardW) / 2;
   const cY = (H - cardH) / 2;
   const rad = 24; // Modern subtle corner radius
@@ -213,25 +213,39 @@ function tMinimalSplit(ctx: CanvasRenderingContext2D, W: number, H: number, o: R
 
   const leftCenter = cX + splitW / 2;
 
-  // 4. Logo / Org Name on Left Band
+  // 4. Left Band Content (vertically centered as a group to eliminate vacant space)
+  let logoH = 0;
+  const lw = Math.round(W * 0.13); // logo width
+  if (logoImg) {
+    logoH = logoImg.naturalHeight * (lw / logoImg.naturalWidth);
+  } else if (orgName) {
+    logoH = Math.round(W * 0.022);
+  }
+
+  const pR = Math.round(Math.min(W, H) * 0.11); // Sleek profile picture radius
+  const periodH = periodLabel ? Math.round(W * 0.032) : 0;
+
+  const gapLogoToPhoto = Math.round(H * 0.05);
+  const gapPhotoToPeriod = periodLabel ? 24 : 0;
+
+  const totalLeftH = logoH + gapLogoToPhoto + (pR * 2) + gapPhotoToPeriod + periodH;
+  const leftStartY = cY + (cardH - totalLeftH) / 2;
+
+  // Render Logo / Org Name
   if (logoImg) {
     ctx.save();
-    const lw = Math.round(W * 0.12);
-    const lh = logoImg.naturalHeight * (lw / logoImg.naturalWidth);
-    ctx.drawImage(logoImg, leftCenter - lw / 2, cY + cardH * 0.08, lw, lh);
+    ctx.drawImage(logoImg, leftCenter - lw / 2, leftStartY, lw, logoH);
     ctx.restore();
   } else if (orgName) {
-    ctx.save(); ctx.textAlign = "center";
-    ctx.font = `800 ${Math.round(W * 0.02)}px Inter,system-ui`;
+    ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ctx.font = `800 ${logoH}px Inter,system-ui`;
     ctx.fillStyle = "rgba(255,255,255,0.7)";
-    ctx.fillText(orgName.toUpperCase(), leftCenter, cY + cardH * 0.12);
+    ctx.fillText(orgName.toUpperCase(), leftCenter, leftStartY);
     ctx.restore();
   }
 
-  // 5. Profile Picture (overlapping Left Band)
-  const pR = Math.round(Math.min(W, H) * 0.095);
-  const pCy = cY + cardH * 0.42;
-
+  // Render Profile Picture
+  const pCy = leftStartY + logoH + gapLogoToPhoto + pR;
   ctx.save();
   ctx.shadowColor = "rgba(15, 23, 42, 0.06)";
   ctx.shadowBlur = 16;
@@ -242,15 +256,15 @@ function tMinimalSplit(ctx: CanvasRenderingContext2D, W: number, H: number, o: R
 
   drawPhoto(ctx, photo, leftCenter, pCy, pR, pR, tf, "circle");
 
-  // Period Label Pill Badge (translucent design)
+  // Render Period Label Pill Badge
   if (periodLabel) {
     ctx.save();
     ctx.textBaseline = "middle";
     ctx.textAlign = "center";
-    const pY = pCy + pR + 24;
+    const pY = pCy + pR + gapPhotoToPeriod + periodH / 2;
     ctx.font = `600 ${Math.round(W * 0.016)}px Inter,system-ui`;
     const pW = ctx.measureText(periodLabel).width + 24;
-    const pH = Math.round(W * 0.032);
+    const pH = periodH;
 
     ctx.beginPath();
     rrect(ctx, leftCenter - pW / 2, pY - pH / 2, pW, pH, pH / 2);
@@ -262,51 +276,74 @@ function tMinimalSplit(ctx: CanvasRenderingContext2D, W: number, H: number, o: R
     ctx.restore();
   }
 
-  // 6. Right Side Typography Content (vertically grouped for perfect spacing)
+  // 5. Right Side Content Layout (vertically centered as a group to eliminate vacant space)
   const rightStart = cX + splitW + W * 0.045;
   const rightMaxW = cardW - splitW - W * 0.08;
-  const startY = cY + cardH * 0.22;
 
-  // Award Type
+  // Pre-calculate heights
+  // Wrap Award Type
+  const { lines: aLines, sz: aFsz } = wrapAwardText(ctx, awardType, rightMaxW, Math.round(W * 0.038));
+  const totalHAward = aLines.length * (aFsz + 6);
+
+  // Wrap Name
+  const nFsz = autoFit(ctx, name || "Your Name", rightMaxW, Math.round(W * 0.042), 20);
+  const totalHName = nFsz;
+
+  // Role
+  const roleFsz = Math.round(W * 0.018);
+  const totalHRole = roleFsz;
+
+  // Wrap Tagline
+  let tLines: string[] = [];
+  let tFsz = 0;
+  let totalHTagline = 0;
+  if (tagline) {
+    const wrapped = wrapAwardText(ctx, tagline, rightMaxW, Math.round(W * 0.02));
+    tLines = wrapped.lines;
+    tFsz = wrapped.sz;
+    totalHTagline = tLines.length * (tFsz + 6);
+  }
+
+  const gapAwardToName = 20;
+  const gapNameToRole = 8;
+  const gapRoleToTagline = tagline ? 44 : 0;
+
+  const totalRightH = totalHAward + gapAwardToName + totalHName + gapNameToRole + totalHRole + gapRoleToTagline + totalHTagline;
+  const startY = cY + (cardH - totalRightH) / 2;
+
+  // Render Award Type
   ctx.save(); ctx.textAlign = "left"; ctx.textBaseline = "top";
   ctx.fillStyle = primary;
-  const { lines: aLines, sz: aFsz } = wrapAwardText(ctx, awardType, rightMaxW, Math.round(W * 0.038));
   ctx.font = `800 ${aFsz}px Inter,system-ui`;
   aLines.forEach((line, i) => {
     ctx.fillText(line, rightStart, startY + i * (aFsz + 6));
   });
   ctx.restore();
 
-  const totalHAward = aLines.length * (aFsz + 6);
-
-  // Name
-  const nameY = startY + totalHAward + 24;
+  // Render Name
+  const nameY = startY + totalHAward + gapAwardToName;
   ctx.save(); ctx.textAlign = "left"; ctx.textBaseline = "top";
   ctx.fillStyle = "#0f172a";
-  const nFsz = autoFit(ctx, name || "Your Name", rightMaxW, Math.round(W * 0.042), 20);
   ctx.font = `700 ${nFsz}px Inter,system-ui`;
   ctx.fillText(name || "Your Name", rightStart, nameY);
   ctx.restore();
 
-  // Role
-  const roleY = nameY + nFsz + 6;
+  // Render Role
+  const roleY = nameY + nFsz + gapNameToRole;
   ctx.save(); ctx.textAlign = "left"; ctx.textBaseline = "top";
   ctx.fillStyle = "#64748b";
-  ctx.font = `500 ${Math.round(W * 0.018)}px Inter,system-ui`;
+  ctx.font = `500 ${roleFsz}px Inter,system-ui`;
   ctx.fillText((role || "Department · Role").toUpperCase(), rightStart, roleY);
   ctx.restore();
 
-  // Tagline (placed inside card bottom-right)
+  // Render Tagline
   if (tagline) {
-    ctx.save(); ctx.textAlign = "left"; ctx.textBaseline = "bottom";
-    const tY = cY + cardH - 28;
-    const { lines: tLines, sz: tFsz } = wrapAwardText(ctx, tagline, rightMaxW, Math.round(W * 0.018));
+    const taglineY = roleY + roleFsz + gapRoleToTagline;
+    ctx.save(); ctx.textAlign = "left"; ctx.textBaseline = "top";
     ctx.font = `400 ${tFsz}px Inter,system-ui`;
     ctx.fillStyle = "#94a3b8";
-
-    const lineHeight = tFsz + 4;
-    tLines.reverse().forEach((line, i) => {
-      ctx.fillText(line, rightStart, tY - i * lineHeight);
+    tLines.forEach((line, i) => {
+      ctx.fillText(line, rightStart, taglineY + i * (tFsz + 6));
     });
     ctx.restore();
   }
