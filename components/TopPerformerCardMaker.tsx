@@ -12,56 +12,61 @@ function tModernStack(ctx: CanvasRenderingContext2D, W: number, H: number, o: Re
   const { photo, logoImg, tf, name, role, awardType, periodLabel, tagline, orgName, primary, secondary, bg, txt } = o;
   const light = txt !== "#ffffff";
 
-  // 1. Clean Gradient Background
+  // 1. Clean Background with Subtle Ambient Top Glow
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
   const grad1 = ctx.createLinearGradient(0, 0, 0, H);
-  grad1.addColorStop(0, primary + "15"); // Light tint at top
+  grad1.addColorStop(0, primary + "0d"); // 5% opacity primary glow
   grad1.addColorStop(1, primary + "00");
   ctx.fillStyle = grad1;
   ctx.fillRect(0, 0, W, H);
 
   const cX = W / 2;
 
-  // 2. Logo at the top
+  // 2. Logo at the top (perfectly sized and positioned)
   if (logoImg) {
     ctx.save();
-    const lw = Math.round(W * 0.3);
+    const lw = Math.round(W * 0.24); // Delicate logo width
     const lh = logoImg.naturalHeight * (lw / logoImg.naturalWidth);
-    ctx.drawImage(logoImg, cX - lw / 2, H * 0.013, lw, lh);
+    ctx.drawImage(logoImg, cX - lw / 2, H * 0.07, lw, lh);
     ctx.restore();
   } else if (orgName) {
     ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "top";
-    ctx.font = `800 ${Math.round(W * 0.028)}px Inter,system-ui`;
+    ctx.font = `800 ${Math.round(W * 0.024)}px Inter,system-ui`;
     ctx.fillStyle = primary;
-    ctx.fillText(orgName.toUpperCase(), cX, H * 0.06);
+    ctx.fillText(orgName.toUpperCase(), cX, H * 0.08);
     ctx.restore();
   }
 
-  // 3. Main Card
+  // 3. Main Card (optimized for perfect vertical symmetry)
   const cardW = W * 0.82;
-  const cardH = H * 0.65;
-  const cardY = H * 0.29;
+  const cardH = H * 0.48;
+  const cardY = H * 0.28;
 
   ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.08)";
-  ctx.shadowBlur = 40;
-  ctx.shadowOffsetY = 15;
-  rrect(ctx, cX - cardW / 2, cardY, cardW, cardH, 32);
+  ctx.shadowColor = "rgba(15, 23, 42, 0.04)"; // Premium ultra-soft shadow
+  ctx.shadowBlur = 30;
+  ctx.shadowOffsetY = 12;
+  rrect(ctx, cX - cardW / 2, cardY, cardW, cardH, 24); // Modern subtle corner radius
   ctx.fillStyle = "#ffffff";
   ctx.fill();
+
+  // Clean, thin border
+  ctx.strokeStyle = "rgba(15, 23, 42, 0.06)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
   ctx.restore();
 
   // 4. Profile Picture
-  const pR = W * 0.14;
+  const pR = W * 0.13; // Sleek and elegant radius
   const pCy = cardY;
   ctx.save();
   ctx.beginPath(); ctx.arc(cX, pCy, pR + 5, 0, Math.PI * 2);
   ctx.fillStyle = "#ffffff";
-  ctx.shadowColor = "rgba(0,0,0,0.06)";
-  ctx.shadowBlur = 15;
-  ctx.shadowOffsetY = 6;
+  ctx.shadowColor = "rgba(15, 23, 42, 0.04)";
+  ctx.shadowBlur = 12;
+  ctx.shadowOffsetY = 4;
   ctx.fill();
   ctx.restore();
 
@@ -70,22 +75,22 @@ function tModernStack(ctx: CanvasRenderingContext2D, W: number, H: number, o: Re
   // 5. Typography Content
   ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "top";
 
-  const nameY = cardY + pR + 28;
-  const nFsz = autoFit(ctx, name || "Your Name", cardW * 0.8, Math.round(W * 0.06), 26);
+  const nameY = cardY + pR + 24;
+  const nFsz = autoFit(ctx, name || "Your Name", cardW * 0.8, Math.round(W * 0.055), 24);
   ctx.font = `700 ${nFsz}px Inter,system-ui`;
   ctx.fillStyle = "#0f172a";
   ctx.fillText(name || "Your Name", cX, nameY);
 
-  const roleY = nameY + nFsz + 8;
-  ctx.font = `500 ${Math.round(W * 0.02)}px Inter,system-ui`;
-  ctx.fillStyle = "#64748b";
+  const roleY = nameY + nFsz + 6;
+  ctx.font = `500 ${Math.round(W * 0.018)}px Inter,system-ui`;
+  ctx.fillStyle = "#64748b"; // Clean Slate gray for secondary typography
   ctx.fillText((role || "Department · Role").toUpperCase(), cX, roleY);
 
-  // Award Type (no divider line for a cleaner modern look)
+  // Award Type
   if (awardType) {
     const awardY = roleY + 36;
     ctx.textBaseline = "middle";
-    const { lines: aLines, sz: aFsz } = wrapAwardText(ctx, awardType, cardW * 0.85, Math.round(W * 0.045));
+    const { lines: aLines, sz: aFsz } = wrapAwardText(ctx, awardType, cardW * 0.8, Math.round(W * 0.042));
     ctx.font = `800 ${aFsz}px Inter,system-ui`;
     ctx.fillStyle = primary;
 
@@ -95,18 +100,22 @@ function tModernStack(ctx: CanvasRenderingContext2D, W: number, H: number, o: Re
       ctx.fillText(line, cX, startY + i * (aFsz + 8));
     });
 
-    // Period Label Pill
+    // Period Label Pill Badge
     if (periodLabel) {
       ctx.textBaseline = "middle";
-      const pY = startY + totalHAward + 18;
-      ctx.font = `600 ${Math.round(W * 0.018)}px Inter,system-ui`;
-      const pW = ctx.measureText(periodLabel).width + 32;
-      const pH = Math.round(W * 0.038);
+      const pY = startY + totalHAward + 16;
+      ctx.font = `600 ${Math.round(W * 0.016)}px Inter,system-ui`;
+      const pW = ctx.measureText(periodLabel).width + 24;
+      const pH = Math.round(W * 0.032);
 
       ctx.beginPath();
       rrect(ctx, cX - pW / 2, pY - pH / 2, pW, pH, pH / 2);
-      ctx.fillStyle = primary + "12";
+      ctx.fillStyle = primary + "0d"; // 5% opacity fill
       ctx.fill();
+
+      ctx.strokeStyle = primary + "20"; // Subtle border
+      ctx.lineWidth = 1;
+      ctx.stroke();
 
       ctx.fillStyle = primary;
       ctx.fillText(periodLabel, cX, pY);
@@ -118,8 +127,8 @@ function tModernStack(ctx: CanvasRenderingContext2D, W: number, H: number, o: Re
   // Tagline
   if (tagline) {
     ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "bottom";
-    const tY = cardY + cardH - 32;
-    const { lines: tLines, sz: tFsz } = wrapAwardText(ctx, tagline, cardW * 0.8, Math.round(W * 0.022));
+    const tY = cardY + cardH - 20;
+    const { lines: tLines, sz: tFsz } = wrapAwardText(ctx, tagline, cardW * 0.8, Math.round(W * 0.02));
     ctx.font = `400 ${tFsz}px Inter,system-ui`;
     ctx.fillStyle = "#94a3b8";
 
@@ -444,6 +453,13 @@ export default function TopPerformerCardMaker() {
         .field-inp:focus { border-color: rgba(255,255,255,0.2); }
         .upload-zone { display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 12px; padding: 18px; cursor: pointer; border: 1.5px dashed rgba(255,255,255,0.1); background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.4); font-size: 13px; font-weight: 500; transition: all .2s; font-family: inherit; width: 100%; }
         .upload-zone:hover { border-color: rgba(255,255,255,0.22); background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.7); }
+        .maker-layout { display: flex; gap: 16px; align-items: start; }
+        .maker-sidebar { width: 290px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; }
+        .maker-preview { flex-grow: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+        @media (max-width: 768px) {
+          .maker-layout { flex-direction: column-reverse; align-items: stretch; }
+          .maker-sidebar { width: 100%; }
+        }
       `}</style>
 
       <div style={{ maxWidth: 1160, margin: "0 auto", padding: "32px 20px 60px" }}>
@@ -460,10 +476,10 @@ export default function TopPerformerCardMaker() {
           <p style={{ fontSize: 14, color: "rgba(255,255,255,0.3)", marginTop: 8, fontWeight: 400 }}>Design and download professional award cards in seconds</p>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "290px 1fr", gap: 16, alignItems: "start" }}>
+        <div className="maker-layout">
 
           {/* ── Left Sidebar ── */}
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div className="maker-sidebar">
 
             {/* Tab Nav */}
             <div style={{ ...panel, padding: 6, display: "flex", gap: 4 }}>
@@ -637,7 +653,7 @@ export default function TopPerformerCardMaker() {
           </div>
 
           {/* ── Right Panel ── */}
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <div className="maker-preview">
 
             {/* Canvas */}
             <div style={{ ...panel, display: "flex", alignItems: "center", justifyContent: "center", padding: 32, minHeight: 420 }}>
