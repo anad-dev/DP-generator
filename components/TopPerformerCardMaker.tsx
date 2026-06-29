@@ -546,17 +546,39 @@ function tElegantClassic(ctx: CanvasRenderingContext2D, W: number, H: number, o:
   rrect(ctx, cX - cardW / 2, cardY, cardW, cardH, rad); ctx.fillStyle = "#ffffff"; ctx.fill();
   ctx.strokeStyle = "rgba(0,0,0,0.08)"; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
 
+  // Render Centered Logo / Org Name (increased size)
+  let logoH = 0;
+  const lw = Math.round(W * 0.18);
+  const logoY = cardY + cardH * 0.08;
   if (logoImg) {
-    ctx.save(); const lw = Math.round(W * 0.12), lh = logoImg.naturalHeight * (lw / logoImg.naturalWidth);
-    ctx.drawImage(logoImg, leftMargin, cardY + cardH * 0.08, lw, lh); ctx.restore();
+    ctx.save();
+    logoH = logoImg.naturalHeight * (lw / logoImg.naturalWidth);
+    ctx.drawImage(logoImg, cX - lw / 2, logoY, lw, logoH);
+    ctx.restore();
   } else if (orgName) {
-    ctx.save(); ctx.textAlign = "left"; ctx.font = `800 ${Math.round(W * 0.024)}px Inter,system-ui`;
-    ctx.fillStyle = "rgba(17,24,39,0.7)"; ctx.fillText(orgName.toUpperCase(), leftMargin, cardY + cardH * 0.1); ctx.restore();
+    ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "top";
+    logoH = Math.round(W * 0.024);
+    ctx.font = `800 ${logoH}px Inter,system-ui`;
+    ctx.fillStyle = "rgba(17,24,39,0.7)";
+    ctx.fillText(orgName.toUpperCase(), cX, logoY);
+    ctx.restore();
+  }
+
+  // Render Month (Centered, uppercase, premium character tracking)
+  if (periodLabel) {
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.font = `700 ${Math.round(W * 0.016)}px Inter,system-ui`;
+    ctx.fillStyle = primary;
+    const trackingText = periodLabel.toUpperCase().split('').join(String.fromCharCode(8202));
+    ctx.fillText(trackingText, cX, logoY + logoH + 12);
+    ctx.restore();
   }
 
   const pR = Math.min(W, H) * 0.12;
-  const pCx = cX + cardW / 2 - W * 0.11;
-  const pCy = cardY + cardH * 0.45;
+  const pCx = cX + cardW / 2 - W * 0.19; // Shifted slightly left (from 0.11 to 0.15)
+  const pCy = cardY + cardH * 0.48;
 
   ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.15)"; ctx.shadowBlur = 24;
   ctx.beginPath(); ctx.arc(pCx, pCy, pR + 6, 0, Math.PI * 2); ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.restore();
@@ -565,19 +587,15 @@ function tElegantClassic(ctx: CanvasRenderingContext2D, W: number, H: number, o:
   ctx.beginPath(); ctx.arc(pCx, pCy, pR + 6, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
 
   ctx.save(); ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillStyle = primary;
-  const { lines: aLines, sz: aFsz } = wrapAwardText(ctx, awardType.toUpperCase(), cardW * 0.5, Math.round(W * 0.046));
-  ctx.font = `900 ${aFsz}px Inter,system-ui`; aLines.forEach((line, i) => ctx.fillText(line, leftMargin, cardY + cardH * 0.25 + i * (aFsz + 6))); ctx.restore();
+  const { lines: aLines, sz: aFsz } = wrapAwardText(ctx, awardType.toUpperCase(), cardW * 0.48, Math.round(W * 0.046));
+  ctx.font = `900 ${aFsz}px Inter,system-ui`; aLines.forEach((line, i) => ctx.fillText(line, leftMargin, cardY + cardH * 0.28 + i * (aFsz + 6))); ctx.restore();
 
   ctx.save(); ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillStyle = "#111827";
-  const nFsz = autoFit(ctx, name || "Your Name", cardW * 0.5, Math.round(W * 0.045), 20);
-  ctx.font = `700 ${nFsz}px Inter,system-ui`; ctx.fillText(name || "Your Name", leftMargin, pCy);
+  const nFsz = autoFit(ctx, name || "Your Name", cardW * 0.48, Math.round(W * 0.045), 20);
+  ctx.font = `700 ${nFsz}px Inter,system-ui`; ctx.fillText(name || "Your Name", leftMargin, pCy - 10);
   ctx.font = `400 ${Math.round(W * 0.022)}px Inter,system-ui`; ctx.fillStyle = "rgba(17,24,39,0.5)";
-  ctx.fillText(role || "Department · Role", leftMargin, pCy + nFsz + 8); ctx.restore();
+  ctx.fillText(role || "Department · Role", leftMargin, pCy - 10 + nFsz + 8); ctx.restore();
 
-  if (periodLabel) {
-    ctx.save(); ctx.textAlign = "left"; ctx.font = `600 italic ${Math.round(W * 0.022)}px Georgia,serif`;
-    ctx.fillStyle = secondary || primary; ctx.fillText(periodLabel, leftMargin, cardY + cardH - 50); ctx.restore();
-  }
   if (tagline) {
     ctx.save(); ctx.textAlign = "center"; ctx.font = `400 ${Math.round(W * 0.021)}px Inter,system-ui`;
     ctx.fillStyle = light ? "rgba(0,0,0,0.4)" : "rgba(255,255,255,0.4)"; ctx.fillText(tagline, cX, H * 0.92); ctx.restore();
