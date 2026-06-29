@@ -54,14 +54,14 @@ function tModernStack(ctx: CanvasRenderingContext2D, W: number, H: number, o: Re
   ctx.restore();
 
   // 4. Profile Picture
-  const pR = W * 0.16;
+  const pR = W * 0.14;
   const pCy = cardY;
   ctx.save();
-  ctx.beginPath(); ctx.arc(cX, pCy, pR + 6, 0, Math.PI * 2);
+  ctx.beginPath(); ctx.arc(cX, pCy, pR + 5, 0, Math.PI * 2);
   ctx.fillStyle = "#ffffff";
-  ctx.shadowColor = "rgba(0,0,0,0.1)";
-  ctx.shadowBlur = 20;
-  ctx.shadowOffsetY = 8;
+  ctx.shadowColor = "rgba(0,0,0,0.06)";
+  ctx.shadowBlur = 15;
+  ctx.shadowOffsetY = 6;
   ctx.fill();
   ctx.restore();
 
@@ -70,35 +70,23 @@ function tModernStack(ctx: CanvasRenderingContext2D, W: number, H: number, o: Re
   // 5. Typography Content
   ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "top";
 
-  const nameY = cardY + pR + 32;
-  const nFsz = autoFit(ctx, name || "Your Name", cardW * 0.8, Math.round(W * 0.065), 28);
+  const nameY = cardY + pR + 28;
+  const nFsz = autoFit(ctx, name || "Your Name", cardW * 0.8, Math.round(W * 0.06), 26);
   ctx.font = `700 ${nFsz}px Inter,system-ui`;
   ctx.fillStyle = "#0f172a";
   ctx.fillText(name || "Your Name", cX, nameY);
 
-  const roleY = nameY + nFsz + 10;
-  ctx.font = `600 ${Math.round(W * 0.022)}px Inter,system-ui`;
-  ctx.fillStyle = primary;
+  const roleY = nameY + nFsz + 8;
+  ctx.font = `500 ${Math.round(W * 0.02)}px Inter,system-ui`;
+  ctx.fillStyle = "#64748b";
   ctx.fillText((role || "Department · Role").toUpperCase(), cX, roleY);
 
-  // Elegant Simple Divider
-  const divY = roleY + 40;
-  ctx.beginPath();
-  ctx.moveTo(cX - 24, divY);
-  ctx.lineTo(cX + 24, divY);
-  ctx.strokeStyle = primary + "40";
-  ctx.lineWidth = 3;
-  ctx.lineCap = "round";
-  ctx.stroke();
-
-  // Award Type
+  // Award Type (no divider line for a cleaner modern look)
   if (awardType) {
-    const awardY = divY + 35;
+    const awardY = roleY + 36;
     ctx.textBaseline = "middle";
-    const { lines: aLines, sz: aFsz } = wrapAwardText(ctx, awardType.toUpperCase(), cardW * 0.85, Math.round(W * 0.052));
-    ctx.font = `900 ${aFsz}px Inter,system-ui`;
-
-    // Solid text for award for cleaner look
+    const { lines: aLines, sz: aFsz } = wrapAwardText(ctx, awardType, cardW * 0.85, Math.round(W * 0.045));
+    ctx.font = `800 ${aFsz}px Inter,system-ui`;
     ctx.fillStyle = primary;
 
     const totalHAward = aLines.length * (aFsz + 8);
@@ -110,18 +98,18 @@ function tModernStack(ctx: CanvasRenderingContext2D, W: number, H: number, o: Re
     // Period Label Pill
     if (periodLabel) {
       ctx.textBaseline = "middle";
-      const pY = startY + totalHAward + 20;
-      ctx.font = `800 ${Math.round(W * 0.02)}px Inter,system-ui`;
-      const pW = ctx.measureText(periodLabel.toUpperCase()).width + 44;
-      const pH = Math.round(W * 0.045);
+      const pY = startY + totalHAward + 18;
+      ctx.font = `600 ${Math.round(W * 0.018)}px Inter,system-ui`;
+      const pW = ctx.measureText(periodLabel).width + 32;
+      const pH = Math.round(W * 0.038);
 
       ctx.beginPath();
       rrect(ctx, cX - pW / 2, pY - pH / 2, pW, pH, pH / 2);
-      ctx.fillStyle = primary + "15";
+      ctx.fillStyle = primary + "12";
       ctx.fill();
 
       ctx.fillStyle = primary;
-      ctx.fillText(periodLabel.toUpperCase(), cX, pY);
+      ctx.fillText(periodLabel, cX, pY);
     }
   }
 
@@ -130,13 +118,13 @@ function tModernStack(ctx: CanvasRenderingContext2D, W: number, H: number, o: Re
   // Tagline
   if (tagline) {
     ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "bottom";
-    const tY = cardY + cardH - 35;
-    const { lines: tLines, sz: tFsz } = wrapAwardText(ctx, tagline, cardW * 0.8, Math.round(W * 0.024));
-    ctx.font = `italic 400 ${tFsz}px Georgia,serif`;
-    ctx.fillStyle = "#64748b"; // Slate 500
+    const tY = cardY + cardH - 32;
+    const { lines: tLines, sz: tFsz } = wrapAwardText(ctx, tagline, cardW * 0.8, Math.round(W * 0.022));
+    ctx.font = `400 ${tFsz}px Inter,system-ui`;
+    ctx.fillStyle = "#94a3b8";
 
     // Draw from bottom up
-    const lineHeight = tFsz + 8;
+    const lineHeight = tFsz + 6;
     tLines.reverse().forEach((line, i) => {
       ctx.fillText(line, cX, tY - i * lineHeight);
     });
