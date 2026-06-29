@@ -12,30 +12,15 @@ function tModernStack(ctx: CanvasRenderingContext2D, W: number, H: number, o: Re
   const { photo, logoImg, tf, name, role, awardType, periodLabel, tagline, orgName, primary, secondary, bg, txt } = o;
   const light = txt !== "#ffffff";
 
-  // 1. Vibrant Mesh-like Background
+  // 1. Clean Gradient Background
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  const grad1 = ctx.createRadialGradient(0, 0, 0, 0, 0, W * 0.8);
-  grad1.addColorStop(0, primary + "33"); // 20% opacity
+  const grad1 = ctx.createLinearGradient(0, 0, 0, H);
+  grad1.addColorStop(0, primary + "15"); // Light tint at top
   grad1.addColorStop(1, primary + "00");
   ctx.fillStyle = grad1;
   ctx.fillRect(0, 0, W, H);
-
-  const grad2 = ctx.createRadialGradient(W, H, 0, W, H, W * 0.8);
-  grad2.addColorStop(0, (secondary || primary) + "33");
-  grad2.addColorStop(1, (secondary || primary) + "00");
-  ctx.fillStyle = grad2;
-  ctx.fillRect(0, 0, W, H);
-
-  // Subtle dot pattern
-  ctx.save(); ctx.fillStyle = primary + "12";
-  for (let x = 20; x < W; x += 30) {
-    for (let y = 20; y < H; y += 30) {
-      ctx.beginPath(); ctx.arc(x, y, 1.2, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-  ctx.restore();
 
   const cX = W / 2;
 
@@ -60,41 +45,23 @@ function tModernStack(ctx: CanvasRenderingContext2D, W: number, H: number, o: Re
   const cardY = H * 0.29;
 
   ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.12)";
-  ctx.shadowBlur = 60;
-  ctx.shadowOffsetY = 25;
+  ctx.shadowColor = "rgba(0,0,0,0.08)";
+  ctx.shadowBlur = 40;
+  ctx.shadowOffsetY = 15;
   rrect(ctx, cX - cardW / 2, cardY, cardW, cardH, 32);
   ctx.fillStyle = "#ffffff";
   ctx.fill();
   ctx.restore();
 
-  // Decorative header line on card
-  ctx.save();
-  rrect(ctx, cX - cardW / 2, cardY, cardW, 10, 32);
-  ctx.fillStyle = primary;
-  ctx.fill();
-  ctx.restore();
-
-  // 4. Profile Picture (overlapping top edge)
+  // 4. Profile Picture
   const pR = W * 0.16;
   const pCy = cardY;
   ctx.save();
-  // Outer glowing ring
-  ctx.beginPath(); ctx.arc(cX, pCy, pR + 12, 0, Math.PI * 2);
+  ctx.beginPath(); ctx.arc(cX, pCy, pR + 6, 0, Math.PI * 2);
   ctx.fillStyle = "#ffffff";
-  ctx.shadowColor = primary + "55";
-  ctx.shadowBlur = 30;
-  ctx.shadowOffsetY = 10;
-  ctx.fill();
-  ctx.restore();
-
-  // Inner border
-  ctx.save();
-  ctx.beginPath(); ctx.arc(cX, pCy, pR + 5, 0, Math.PI * 2);
-  const pGrad = ctx.createLinearGradient(cX - pR, pCy - pR, cX + pR, pCy + pR);
-  pGrad.addColorStop(0, primary);
-  pGrad.addColorStop(1, secondary || shade(primary, -20));
-  ctx.fillStyle = pGrad;
+  ctx.shadowColor = "rgba(0,0,0,0.1)";
+  ctx.shadowBlur = 20;
+  ctx.shadowOffsetY = 8;
   ctx.fill();
   ctx.restore();
 
@@ -105,24 +72,22 @@ function tModernStack(ctx: CanvasRenderingContext2D, W: number, H: number, o: Re
 
   const nameY = cardY + pR + 32;
   const nFsz = autoFit(ctx, name || "Your Name", cardW * 0.8, Math.round(W * 0.065), 28);
-  ctx.font = `800 ${nFsz}px Inter,system-ui`;
+  ctx.font = `700 ${nFsz}px Inter,system-ui`;
   ctx.fillStyle = "#0f172a";
   ctx.fillText(name || "Your Name", cX, nameY);
 
   const roleY = nameY + nFsz + 10;
-  ctx.font = `700 ${Math.round(W * 0.022)}px Inter,system-ui`;
+  ctx.font = `600 ${Math.round(W * 0.022)}px Inter,system-ui`;
   ctx.fillStyle = primary;
-  // Wide tracking simulation
-  const roleText = (role || "Department · Role").toUpperCase().split('').join(String.fromCharCode(8202));
-  ctx.fillText(roleText, cX, roleY);
+  ctx.fillText((role || "Department · Role").toUpperCase(), cX, roleY);
 
-  // Elegant Divider
-  const divY = roleY + 45;
+  // Elegant Simple Divider
+  const divY = roleY + 40;
   ctx.beginPath();
-  ctx.moveTo(cX - 30, divY);
-  ctx.lineTo(cX + 30, divY);
-  ctx.strokeStyle = primary + "33";
-  ctx.lineWidth = 4;
+  ctx.moveTo(cX - 24, divY);
+  ctx.lineTo(cX + 24, divY);
+  ctx.strokeStyle = primary + "40";
+  ctx.lineWidth = 3;
   ctx.lineCap = "round";
   ctx.stroke();
 
@@ -133,11 +98,8 @@ function tModernStack(ctx: CanvasRenderingContext2D, W: number, H: number, o: Re
     const { lines: aLines, sz: aFsz } = wrapAwardText(ctx, awardType.toUpperCase(), cardW * 0.85, Math.round(W * 0.052));
     ctx.font = `900 ${aFsz}px Inter,system-ui`;
 
-    // Gradient text for award
-    const textGrad = ctx.createLinearGradient(cX - cardW / 3, 0, cX + cardW / 3, 0);
-    textGrad.addColorStop(0, primary);
-    textGrad.addColorStop(1, secondary || shade(primary, -30));
-    ctx.fillStyle = textGrad;
+    // Solid text for award for cleaner look
+    ctx.fillStyle = primary;
 
     const totalHAward = aLines.length * (aFsz + 8);
     const startY = awardY + (aFsz / 2);
