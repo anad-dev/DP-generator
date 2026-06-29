@@ -42,9 +42,9 @@ function tModernStack(ctx: CanvasRenderingContext2D, W: number, H: number, o: Re
   // 2. Logo at the top
   if (logoImg) {
     ctx.save();
-    const lw = Math.round(W * 0.25);
+    const lw = Math.round(W * 0.3);
     const lh = logoImg.naturalHeight * (lw / logoImg.naturalWidth);
-    ctx.drawImage(logoImg, cX - lw / 2, H * 0.0, lw, lh);
+    ctx.drawImage(logoImg, cX - lw / 2, H * 0.013, lw, lh);
     ctx.restore();
   } else if (orgName) {
     ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "top";
@@ -56,8 +56,8 @@ function tModernStack(ctx: CanvasRenderingContext2D, W: number, H: number, o: Re
 
   // 3. Main Card
   const cardW = W * 0.82;
-  const cardH = H * 0.68;
-  const cardY = H * 0.25;
+  const cardH = H * 0.65;
+  const cardY = H * 0.29;
 
   ctx.save();
   ctx.shadowColor = "rgba(0,0,0,0.12)";
