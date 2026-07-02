@@ -390,18 +390,18 @@ function tGlowFrame(ctx: CanvasRenderingContext2D, W: number, H: number, o: Rend
 
   // 3. Logo / Org Name Calculation
   let logoH = 0;
-  const lw = Math.round(W * 0.12);
+  const lw = Math.round(W * 0.22);
   if (logoImg) {
     logoH = logoImg.naturalHeight * (lw / logoImg.naturalWidth);
   } else if (orgName) {
-    logoH = Math.round(W * 0.02);
+    logoH = Math.round(W * 0.035);
   }
 
   // 4. Dimensions & Spacings
-  const pR = Math.round(Math.min(W, H) * 0.10); // Classic circle profile picture radius
+  const pR = Math.round(Math.min(W, H) * 0.17); // Classic circle profile picture radius
   const periodH = periodLabel ? Math.round(W * 0.032) : 0;
 
-  const gap1 = Math.round(H * 0.04); // logo to photo
+  const gap1 = Math.round(H * 0.015); // logo to photo
   const gap2 = 24; // photo to name
   const gap3 = 6;  // name to role
   const gap4 = 24; // role to award
@@ -851,9 +851,16 @@ export default function TopPerformerCardMaker() {
                   <div>
                     <p style={{ fontSize: 10, letterSpacing: "0.15em", fontWeight: 700, color: "rgba(255,255,255,0.2)", textTransform: "uppercase", marginBottom: 10 }}>Award</p>
                     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                      <select value={awardType} onChange={e => setAwardType(e.target.value)} className="field-inp" style={{ cursor: "pointer" }}>
-                        {AWARD_TYPES.map(a => <option key={a} value={a}>{a}</option>)}
-                      </select>
+                      <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                        <input className="field-inp" value={awardType} onChange={e => setAwardType(e.target.value)} placeholder="Type custom award..." style={{ flex: 1 }} />
+                        <div style={{ position: "relative", width: 24, height: 24, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                          <span style={{ position: "absolute", pointerEvents: "none", fontSize: 18, color: "rgba(255,255,255,0.4)" }}>▾</span>
+                          <select value={AWARD_TYPES.includes(awardType) ? awardType : ""} onChange={e => setAwardType(e.target.value)} style={{ opacity: 0, position: "absolute", width: "100%", height: "100%", cursor: "pointer", left: 0, top: 0 }}>
+                            <option value="" disabled>Select</option>
+                            {AWARD_TYPES.map(a => <option key={a} value={a}>{a}</option>)}
+                          </select>
+                        </div>
+                      </div>
                       <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
                         {(["week", "month", "year", "custom"] as const).map(p => (
                           <Pill key={p} active={periodType === p} onClick={() => setPeriodType(p)} label={p[0].toUpperCase() + p.slice(1)} />
